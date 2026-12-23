@@ -105,14 +105,22 @@ export function handlePostResponse(
 
         // 2. Capture and Save Data Objects to Collection Variables
         if (Array.isArray(captureDataObject)) {
-            captureDataObject.forEach(path => {
+            captureDataObject.forEach(entry => {
+                // Optional user-defined variable name: "UD_NAME:data[0].Path".
+                // The prefix must be a plain name (no dots, brackets or slashes) so that
+                // paths without a user-defined name are left untouched.
+                const udMatch = entry.match(/^([^:.\[\]\/]+):(.+)$/);
+                const path = udMatch ? udMatch[2] : entry;
+
                 const capturedValue = getNestedValue(jsonData, path);
                 if (capturedValue !== undefined && capturedValue !== null) {
-                    const varName = path.split('.').pop()?.replace(/\[\d+\]/g, '') || path;
+                    const varName = udMatch
+                        ? udMatch[1]
+                        : path.split('.').pop()?.replace(/\[\d+\]/g, '') || path;
                     pm.collectionVariables.set(varName, capturedValue);
                     console.log(`📦 Captured [${varName}]:`, capturedValue);
                 } else {
-                    console.log(`⚠️ Could not capture path "${path}" - Path not found.`);
+                    console.log(`⚠️ Could not capture path "${entry}" - Path not found.`);
                 }
             });
         }
@@ -402,14 +410,22 @@ export function handlePostResponseXML(
 
         // 2. Capture and Save Data Objects to Collection Variables
         if (Array.isArray(captureDataObject)) {
-            captureDataObject.forEach(path => {
+            captureDataObject.forEach(entry => {
+                // Optional user-defined variable name: "UD_NAME:/ROOT/PATH".
+                // The prefix must be a plain name (no dots, brackets or slashes) so that
+                // XPath entries without a user-defined name are left untouched.
+                const udMatch = entry.match(/^([^:.\[\]\/]+):(.+)$/);
+                const path = udMatch ? udMatch[2] : entry;
+
                 const capturedValue = getXmlValue(xmlObject, path);
                 if (capturedValue !== undefined && capturedValue !== null) {
-                    const varName = path.split('/').pop()?.replace(/\[\d+\]/g, '') || path;
+                    const varName = udMatch
+                        ? udMatch[1]
+                        : path.split('/').pop()?.replace(/\[\d+\]/g, '') || path;
                     pm.collectionVariables.set(varName, capturedValue);
                     console.log(`📦 Captured [${varName}]:`, capturedValue);
                 } else {
-                    console.log(`⚠️ Could not capture path "${path}" - Path not found.`);
+                    console.log(`⚠️ Could not capture path "${entry}" - Path not found.`);
                 }
             });
         }
